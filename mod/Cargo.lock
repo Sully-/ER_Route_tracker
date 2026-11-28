@@ -67,6 +67,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "crossbeam-channel"
+version = "0.5.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "98b0cc327b5bc766e7fda9c9260cc0fa81b43a8e240440422dff70788e3f9ef1"
+dependencies = [
+ "crossbeam-utils",
+]
+
+[[package]]
+name = "crossbeam-utils"
+version = "0.8.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
+
+[[package]]
 name = "displaydoc"
 version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -133,9 +148,9 @@ checksum = "95505c38b4572b2d910cecb0281560f54b440a19336cbbcb27bf6ce6adc6f5a8"
 
 [[package]]
 name = "hudhook"
-version = "0.9.1"
+version = "0.9.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a43f00e8ff7bf346e2821a220b63f02c0281d76ed69afc4a61cf79037c95470"
+checksum = "6d7f3def5b8fafd0bd3acf6a63fdbe5c637963ce1d207192ef3c47bd4f28b394"
 dependencies = [
  "bitflags 2.10.0",
  "cc",
@@ -306,12 +321,14 @@ checksum = "37c93d8daa9d8a012fd8ab92f088405fb202ea0b6ab73ee2482ae66af4f42091"
 [[package]]
 name = "libeldenring"
 version = "0.1.0"
-source = "git+https://github.com/veeenu/eldenring-practice-tool.git?tag=1.9.9#cc1a36c6138dba5d387dc7e33a00e0434635fc0b"
+source = "git+https://github.com/veeenu/eldenring-practice-tool.git?tag=1.10.0#cf2e638dfd3182abd12d0e85315914d039a76e58"
 dependencies = [
  "log",
  "macro-param",
  "once_cell",
  "parking_lot",
+ "practice-tool-core-windows",
+ "practice-tool-memedit",
  "serde",
  "serde_json",
  "tracing",
@@ -343,7 +360,7 @@ checksum = "5e5032e24019045c762d3c0f28f5b6b8bbf38563a65908389bf7978758920897"
 [[package]]
 name = "macro-param"
 version = "0.1.0"
-source = "git+https://github.com/veeenu/eldenring-practice-tool.git?tag=1.9.9#cc1a36c6138dba5d387dc7e33a00e0434635fc0b"
+source = "git+https://github.com/veeenu/practice-tool-core#f0486605d3a240e5bc996a91c3073bbd225dbbc0"
 dependencies = [
  "heck",
  "proc-macro2",
@@ -451,6 +468,45 @@ dependencies = [
 ]
 
 [[package]]
+name = "practice-tool-core"
+version = "0.1.0"
+source = "git+https://github.com/veeenu/practice-tool-core#f0486605d3a240e5bc996a91c3073bbd225dbbc0"
+dependencies = [
+ "crossbeam-channel",
+ "imgui",
+ "once_cell",
+ "parking_lot",
+ "semver",
+ "serde",
+ "serde_path_to_error",
+ "toml",
+ "toml_edit",
+ "tracing",
+ "ureq",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "practice-tool-core-windows"
+version = "0.1.0"
+source = "git+https://github.com/veeenu/practice-tool-core#f0486605d3a240e5bc996a91c3073bbd225dbbc0"
+dependencies = [
+ "hudhook",
+ "practice-tool-core",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "practice-tool-memedit"
+version = "0.1.0"
+source = "git+https://github.com/veeenu/practice-tool-core#f0486605d3a240e5bc996a91c3073bbd225dbbc0"
+dependencies = [
+ "cc",
+ "practice-tool-core",
+ "windows 0.62.2",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.103"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -510,7 +566,7 @@ dependencies = [
 
 [[package]]
 name = "route-tracking"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "hudhook",
  "libeldenring",
@@ -574,6 +630,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
+name = "semver"
+version = "1.0.28"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
+
+[[package]]
 name = "serde"
 version = "1.0.228"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -612,6 +674,17 @@ dependencies = [
  "itoa",
  "memchr",
  "ryu",
+ "serde",
+ "serde_core",
+]
+
+[[package]]
+name = "serde_path_to_error"
+version = "0.1.20"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "10a9ff822e371bb5403e391ecd83e182e0e77ba7f6fe0160b795797109d1b457"
+dependencies = [
+ "itoa",
  "serde",
  "serde_core",
 ]

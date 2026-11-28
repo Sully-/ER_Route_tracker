@@ -20,7 +20,7 @@ use crate::route::{save_route_to_file, RoutePoint};
 
 /// Route tracking state
 pub struct RouteTracker {
-    pub(crate) pointers: Pointers,
+    pub(crate) pointers: &'static Pointers,
     pub(crate) route: Vec<RoutePoint>,
     pub(crate) is_recording: bool,
     pub(crate) is_streaming: bool,
@@ -93,7 +93,7 @@ impl RouteTracker {
             }
         };
         
-        let pointers = Pointers::new();
+        let pointers: &'static Pointers = &POINTERS;
         
         // Wait for the game to be loaded
         let poll_interval = Duration::from_millis(100);
