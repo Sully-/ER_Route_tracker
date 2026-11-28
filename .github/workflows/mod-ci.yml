@@ -1,0 +1,44 @@
+name: Mod CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mod/**"
+      - "scripts/mod/**"
+      - ".github/workflows/mod-ci.yml"
+  pull_request:
+    paths:
+      - "mod/**"
+      - "scripts/mod/**"
+      - ".github/workflows/mod-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & test
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: mod
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mod
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Test
+        run: cargo test --release --locked

@@ -1,0 +1,73 @@
+name: Mod Release
+
+# Push a tag to publish a release, e.g.:
+#   git tag v0-4-3-alpha && git push origin v0-4-3-alpha
+# Accepted tag formats: v0-4-3-alpha, v0.4.3-alpha, v0.4.3
+# The numeric part must match `version` in mod/Cargo.toml.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & publish release
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Resolve version from tag
+        id: version
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if ($tag -notmatch '^v-?(\d+)[.-](\d+)[.-](\d+)(?:-(.+))?$') {
+            throw "Tag '$tag' does not look like v0-4-3-alpha or v0.4.3-alpha"
+          }
+          $numeric = "$($Matches[1]).$($Matches[2]).$($Matches[3])"
+          $suffix = $Matches[4]
+          $version = if ($suffix) { "$numeric-$suffix" } else { $numeric }
+
+          $cargoVersion = (Select-String -Path mod/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' |
+            Select-Object -First 1).Matches[0].Groups[1].Value
+          if ($cargoVersion -ne $numeric) {
+            throw "Tag version $numeric does not match mod/Cargo.toml version $cargoVersion"
+          }
+
+          $prerelease = [bool]($suffix -match 'alpha|beta|rc')
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "prerelease=$($prerelease.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $version (prerelease: $prerelease)"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mod
+
+      - name: Test
+        working-directory: mod
+        run: cargo test --release --locked
+
+      - name: Build & package
+        run: ./scripts/mod/build.ps1 -Release -Package -Version "${{ steps.version.outputs.version }}"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = "mod/release/ER_Route_Tracker_v${{ steps.version.outputs.version }}.zip"
+          $ghArgs = @(
+            "release", "create", "${{ github.ref_name }}", $zip,
+            "--title", "${{ github.ref_name }}",
+            "--generate-notes",
+            "--verify-tag"
+          )
+          if ("${{ steps.version.outputs.prerelease }}" -eq "true") { $ghArgs += "--prerelease" }
+          gh @ghArgs
